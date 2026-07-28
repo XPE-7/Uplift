@@ -1,0 +1,37 @@
+# raw data - big files, downloaded manually per ingest/download_instructions.md
+data/raw/*
+!data/raw/ab_test_marketing.csv
+
+# everything derived from the pipeline gets rebuilt locally, no reason to commit it
+data/processed/
+
+# duckdb files
+*.duckdb
+*.duckdb.wal
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# env
+.env
+
+# dbt
+transform/uplift_dbt/target/
+transform/uplift_dbt/dbt_packages/
+transform/uplift_dbt/logs/
+
+# airflow
+airflow_home/
+*.log
+
+# jupyter
+.ipynb_checkpoints/
+
+# os noise
+.DS_Store
+Thumbs.db

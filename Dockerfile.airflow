@@ -1,0 +1,12 @@
+FROM apache/airflow:2.10.2-python3.11
+
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+USER airflow
+COPY requirements.txt /requirements.txt
+# reusing the full requirements.txt here is heavier than the DAG actually needs
+# (it only touches duckdb + dbt), but keeping one file beats two drifting out of sync.
+# worth splitting if the image build ever gets annoyingly slow.
+RUN pip install --no-cache-dir -r /requirements.txt
