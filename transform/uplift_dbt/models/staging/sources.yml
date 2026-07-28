@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: main
+    tables:
+      - name: raw_events
+        description: cleaned ecommerce events, written by ingest/load_duckdb.py
+      - name: raw_experiment_assignments
+        description: hash-based control/treatment assignments, written by ingest/derive_experiments.py

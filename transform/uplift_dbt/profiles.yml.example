@@ -1,0 +1,10 @@
+# copy to profiles.yml in this same directory (it's gitignored - has a local file path in it)
+# then run dbt with --profiles-dir . or export DBT_PROFILES_DIR to this folder
+
+uplift:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "../../data/processed/uplift.duckdb"
+      threads: 4
