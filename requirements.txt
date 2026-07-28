@@ -13,6 +13,7 @@ numpy==1.26.4
 
 streamlit==1.39.0
 plotly==5.24.1
+kaleido==0.2.1  # static PNG export for plotly figures, used by the PDF report
 
 weasyprint==62.3
 jinja2==3.1.4
