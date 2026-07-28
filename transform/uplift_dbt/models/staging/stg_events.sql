@@ -15,3 +15,6 @@ select
 from {{ source('raw', 'raw_events') }}
 where price is not null
   and price >= 0
+  -- a handful of rows come through with no session id at all, can't
+  -- do anything session-level with those so they get dropped here
+  and session_id is not null

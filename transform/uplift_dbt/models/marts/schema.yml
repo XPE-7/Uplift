@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: mart_experiment_assignments
+    description: one row per user per experiment - variant, assignment date, whether they converted
+    columns:
+      - name: user_id
+        data_tests:
+          - not_null
+      - name: experiment_id
+        data_tests:
+          - not_null
+      - name: variant
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['control', 'treatment']
+
+  - name: mart_session_metrics
+    # session_id on its own isn't unique here - same session id can show up
+    # under more than one user_id (looks like anonymous -> logged-in
+    # transitions keep the session id but swap the user). real grain is
+    # (session_id, user_id), checked in tests/assert_unique_session_grain.sql
+    description: session-level rollup - duration, page depth, device heuristic
+    columns:
+      - name: session_id
+        data_tests:
+          - not_null

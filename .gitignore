@@ -25,6 +25,7 @@ transform/uplift_dbt/target/
 transform/uplift_dbt/dbt_packages/
 transform/uplift_dbt/logs/
 transform/uplift_dbt/profiles.yml
+transform/uplift_dbt/.user.yml
 
 # airflow
 airflow_home/
