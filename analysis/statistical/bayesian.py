@@ -65,6 +65,13 @@ def run_bayesian_test(
 
     ci_lower, ci_upper = np.percentile(diff, [2.5, 97.5])
 
+    # expected loss alone isn't enough to call something "safe to ship" - when
+    # both arms are close together, the loss can look tiny even while control
+    # is heavily favored, since there's not much to lose either way. requiring
+    # treatment to actually be the likelier winner too avoids a green light on
+    # an arm that's probably worse
+    safe_to_ship = expected_loss < loss_threshold and prob_treatment_better > 0.5
+
     return BayesianResult(
         control_posterior=control_samples,
         treatment_posterior=treatment_samples,
@@ -72,5 +79,5 @@ def run_bayesian_test(
         expected_loss=expected_loss,
         ci_lower=float(ci_lower),
         ci_upper=float(ci_upper),
-        safe_to_ship=expected_loss < loss_threshold,
+        safe_to_ship=safe_to_ship,
     )

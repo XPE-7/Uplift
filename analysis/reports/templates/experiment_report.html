@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    body { font-family: Helvetica, Arial, sans-serif; color: #1a1a1a; margin: 2.5cm; }
+    h1 { font-size: 22px; margin-bottom: 0; }
+    .meta { color: #666; font-size: 11px; margin-bottom: 24px; }
+    h2 { font-size: 15px; border-bottom: 1px solid #ddd; padding-bottom: 4px; margin-top: 28px; }
+    p { font-size: 12px; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 8px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; }
+    th { color: #666; font-weight: 600; }
+    img { max-width: 100%; margin-top: 10px; }
+    .recommendation { background: #f6f6f6; padding: 14px 16px; border-left: 3px solid #333; margin-top: 20px; font-size: 12px; }
+</style>
+</head>
+<body>
+    <h1>Experiment Report &mdash; {{ experiment_id }}</h1>
+    <div class="meta">Generated {{ generated_at }} &middot; uplift experimentation platform</div>
+
+    <h2>Methodology</h2>
+    <p>
+        Users were split into control and treatment groups using a deterministic hash of user ID and
+        experiment ID, so assignment is reproducible and roughly 50/50. Significance is assessed with a
+        two-proportion z-test (two-sided, &alpha; = {{ "%.2f"|format(freq.alpha) }}), cross-checked against
+        a t-test and Mann-Whitney U test. A Bayesian beta-binomial model runs alongside it with
+        uninformative Beta(1, 1) priors, giving a posterior probability that treatment beats control and
+        the expected loss of shipping the wrong variant.
+    </p>
+
+    <h2>Results</h2>
+    <table>
+        <tr><th>metric</th><th>value</th></tr>
+        <tr><td>control conversion rate</td><td>{{ "%.2f%%"|format(freq.control_rate * 100) }}</td></tr>
+        <tr><td>treatment conversion rate</td><td>{{ "%.2f%%"|format(freq.treatment_rate * 100) }}</td></tr>
+        <tr><td>relative uplift</td><td>{{ "%+.2f%%"|format(freq.relative_uplift * 100) }}</td></tr>
+        <tr><td>p-value (z-test)</td><td>{{ "%.5f"|format(freq.p_value) }}</td></tr>
+        <tr><td>significant at &alpha;={{ "%.2f"|format(freq.alpha) }}</td><td>{{ "yes" if freq.is_significant else "no" }}</td></tr>
+        <tr><td>P(treatment &gt; control)</td><td>{{ "%.1f%%"|format(bayes.prob_treatment_better * 100) }}</td></tr>
+        <tr><td>expected loss</td><td>{{ "%.4f%%"|format(bayes.expected_loss * 100) }}</td></tr>
+    </table>
+
+    <h2>Confidence interval on uplift</h2>
+    <img src="data:image/png;base64,{{ ci_chart_b64 }}" />
+
+    <h2>Bayesian posterior distributions</h2>
+    <img src="data:image/png;base64,{{ posterior_chart_b64 }}" />
+
+    <h2>Funnel</h2>
+    <table>
+        <tr><th>step</th><th>count</th><th>conversion rate</th><th>drop-off</th></tr>
+        {% for row in funnel_rows %}
+        <tr>
+            <td>{{ row.step }}</td>
+            <td>{{ "{:,}".format(row.count) }}</td>
+            <td>{{ "%.1f%%"|format(row.conversion_rate * 100) }}</td>
+            <td>{{ "%.1f%%"|format(row.drop_off_rate * 100) }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <div class="recommendation">
+        <strong>Recommendation:</strong>
+        {% if freq.is_significant and freq.relative_uplift > 0 and bayes.safe_to_ship %}
+            Ship treatment. Both frameworks agree it's ahead, and the expected loss from shipping is within tolerance.
+        {% elif freq.is_significant and freq.relative_uplift < 0 %}
+            Do not ship. Treatment is significantly worse than control.
+        {% else %}
+            Inconclusive. Keep collecting data before making a ship decision.
+        {% endif %}
+    </div>
+</body>
+</html>
