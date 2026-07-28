@@ -14,14 +14,14 @@ from ingest.paths import EVENTS_NOV, EVENTS_OCT, PROCESSED_DIR
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
-# the raw event_time column looks like "2019-10-01 00:00:00 UTC" - that trailing
-# " UTC" breaks a plain ::timestamp cast, hence strptime instead
+# the raw event_time column looks like "2019-10-01 00:00:00 UTC" but
+# read_csv_auto already sniffs it out as a real TIMESTAMP, so no strptime needed
 CLEAN_SQL = """
     copy (
         select
             user_id,
             user_session as session_id,
-            strptime(event_time, '%Y-%m-%d %H:%M:%S UTC') as event_time,
+            event_time,
             event_type,
             product_id,
             category_code,
