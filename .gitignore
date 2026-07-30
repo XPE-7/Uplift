@@ -37,3 +37,6 @@ airflow_home/
 # os noise
 .DS_Store
 Thumbs.db
+
+# no secrets needed yet, but if streamlit cloud config ever grows one
+.streamlit/secrets.toml

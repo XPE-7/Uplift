@@ -1,0 +1,15 @@
+# dark theme matching the design system in dashboard/components/styles.py -
+# streamlit's own theme engine can't do everything (font stacks, the result
+# card borders), but setting the base colors here means the built-in widgets
+# don't flash the default light theme before inject_styles() runs
+
+[theme]
+base = "dark"
+primaryColor = "#818CF8"
+backgroundColor = "#0D1117"
+secondaryBackgroundColor = "#161B27"
+textColor = "#E2E8F0"
+font = "sans serif"
+
+[server]
+headless = true
