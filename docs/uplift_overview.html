@@ -1,0 +1,232 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+    --bg-primary: #0D1117;
+    --bg-card: #161B27;
+    --bg-border: #1E2D40;
+    --accent-primary: #818CF8;
+    --accent-success: #34D399;
+    --accent-danger: #F87171;
+    --accent-warning: #FBBF24;
+    --control: #22D3EE;
+    --text-primary: #E2E8F0;
+    --text-secondary: #94A3B8;
+    --text-muted: #5B6B82;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+@page { size: A4; margin: 0; }
+
+body {
+    font-family: 'Inter', sans-serif;
+    color: var(--text-primary);
+    background: var(--bg-primary);
+}
+
+.page {
+    width: 210mm;
+    height: 296mm;
+    padding: 16mm 18mm;
+    page-break-after: always;
+    position: relative;
+    overflow: hidden;
+}
+.page:last-child { page-break-after: avoid; }
+
+h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+/* ---------- page 1: cover ---------- */
+.cover { display: flex; flex-direction: column; height: 100%; padding-top: 22mm; }
+.brand { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.08em; text-transform: uppercase; }
+.brand .arrow { color: var(--accent-success); }
+.cover h1 { font-size: 52px; font-weight: 700; margin-top: 10px; letter-spacing: -0.02em; }
+.cover .tagline { font-size: 18px; color: var(--text-secondary); margin-top: 8px; font-family: 'Space Grotesk', sans-serif; }
+.cover .pitch { font-size: 13.5px; line-height: 1.75; color: var(--text-primary); margin-top: 28px; max-width: 145mm; }
+.stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 32px; }
+.stat-tile { background: var(--bg-card); border: 1px solid var(--bg-border); border-left: 3px solid var(--accent-primary); border-radius: 4px; padding: 14px 16px; }
+.stat-tile .val { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; }
+.stat-tile .lbl { font-size: 10.5px; color: var(--text-secondary); margin-top: 4px; }
+.cover-footer { margin-top: auto; font-size: 10.5px; color: var(--text-muted); display: flex; justify-content: space-between; border-top: 1px solid var(--bg-border); padding-top: 10px; }
+
+/* ---------- shared page header ---------- */
+.page-num { position: absolute; top: 14mm; right: 18mm; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-muted); }
+.page-title { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+.page-sub { font-size: 12px; color: var(--text-secondary); margin-bottom: 22px; }
+
+/* ---------- page 2: architecture + stack ---------- */
+.flow { display: flex; flex-direction: column; gap: 0; margin-bottom: 24px; }
+.flow-step { background: var(--bg-card); border: 1px solid var(--bg-border); border-radius: 4px; padding: 9px 14px; font-family: 'JetBrains Mono', monospace; font-size: 11px; display: flex; justify-content: space-between; align-items: center; }
+.flow-step .note { color: var(--text-secondary); font-family: 'Inter', sans-serif; font-size: 10px; }
+.flow-arrow { text-align: center; color: var(--text-muted); font-size: 13px; padding: 3px 0; }
+
+.stack-table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+.stack-table th { text-align: left; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); padding: 6px 10px; border-bottom: 1px solid var(--bg-border); }
+.stack-table td { padding: 8px 10px; border-bottom: 1px solid var(--bg-border); vertical-align: top; line-height: 1.5; }
+.stack-table td.tool { font-family: 'JetBrains Mono', monospace; color: var(--accent-primary); font-weight: 600; white-space: nowrap; }
+
+/* ---------- page 3: features ---------- */
+.feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.feature-card { background: var(--bg-card); border: 1px solid var(--bg-border); border-left: 3px solid var(--text-muted); border-radius: 4px; padding: 12px 14px; }
+.feature-card.win { border-left-color: var(--accent-success); }
+.feature-card.loss { border-left-color: var(--accent-danger); }
+.feature-card.info { border-left-color: var(--accent-primary); }
+.feature-card.warn { border-left-color: var(--accent-warning); }
+.feature-card.cyan { border-left-color: var(--control); }
+.feature-card h3 { font-size: 13px; margin-bottom: 5px; }
+.feature-card p { font-size: 10px; color: var(--text-secondary); line-height: 1.55; }
+.feature-card .num { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--text-muted); }
+
+/* ---------- page 4: engineering + closing ---------- */
+.war-story { margin-bottom: 14px; padding-left: 14px; border-left: 2px solid var(--bg-border); }
+.war-story h3 { font-size: 12.5px; margin-bottom: 4px; color: var(--text-primary); }
+.war-story p { font-size: 10.5px; color: var(--text-secondary); line-height: 1.6; }
+
+.closing { margin-top: 26px; background: var(--bg-card); border: 1px solid var(--bg-border); border-radius: 6px; padding: 18px 20px; }
+.closing p { font-size: 11px; color: var(--text-secondary); line-height: 1.6; }
+.closing .link { font-family: 'JetBrains Mono', monospace; color: var(--accent-primary); font-size: 11.5px; margin-top: 8px; display: block; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 — COVER -->
+<div class="page cover">
+    <div class="brand"><span class="arrow">↑</span> uplift</div>
+    <h1>uplift</h1>
+    <div class="tagline">A/B Testing &amp; Experimentation Analytics Platform</div>
+    <p class="pitch">
+        A self-serve experimentation tool built the way a product analytics team would build it in-house
+        instead of paying for Optimizely or Statsig — frequentist and Bayesian analysis side by side,
+        sequential testing, sample ratio mismatch detection, segment breakdowns with a proper multiple-comparisons
+        correction, and downloadable PDF reports. Built on 110 million real ecommerce events, not a synthetic
+        dataset with a suspiciously clean effect size baked in.
+    </p>
+
+    <div class="stat-row">
+        <div class="stat-tile"><div class="val">110M+</div><div class="lbl">raw events processed</div></div>
+        <div class="stat-tile"><div class="val">10</div><div class="lbl">experiments derived</div></div>
+        <div class="stat-tile"><div class="val">7</div><div class="lbl">dashboard pages</div></div>
+        <div class="stat-tile"><div class="val">26</div><div class="lbl">automated tests</div></div>
+    </div>
+
+    <div class="cover-footer">
+        <span>DuckDB · dbt · SciPy · PyMC · Streamlit · Airflow</span>
+        <span class="mono">github.com/XPE-7/Uplift</span>
+    </div>
+</div>
+
+<!-- PAGE 2 — ARCHITECTURE + STACK -->
+<div class="page">
+    <div class="page-num mono">02 / 04</div>
+    <div class="page-title">Architecture &amp; stack</div>
+    <div class="page-sub">Raw CSVs in, a working statistics dashboard out — every step is a real, testable module.</div>
+
+    <div class="flow">
+        <div class="flow-step"><span>Kaggle raw CSVs</span><span class="note">data/raw/, gitignored</span></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><span>ingest/clean_events.py</span><span class="note">dedup · type casting · null filtering</span></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><span>ingest/derive_experiments.py + load_duckdb.py</span><span class="note">hash-based control/treatment split</span></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><span>transform/uplift_dbt/</span><span class="note">staging + mart models, 8 dbt tests</span></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><span>analysis/</span><span class="note">frequentist · bayesian · sequential · power · funnel</span></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><span>dashboard/</span><span class="note">streamlit app, 7 pages</span></div>
+    </div>
+
+    <table class="stack-table">
+        <tr><th>tool</th><th>why it's here</th></tr>
+        <tr><td class="tool">DuckDB</td><td>Runs 5–110M rows comfortably on a laptop — no cluster to provision, and none of this data needs one. Reads parquet natively, an order of magnitude faster than CSV.</td></tr>
+        <tr><td class="tool">dbt</td><td>Staging → mart separation plus real integrity tests (both arms present, no duplicate assignments) — the honest way to show SQL modeling instead of burying it in scripts.</td></tr>
+        <tr><td class="tool">SciPy / statsmodels</td><td>The standard frequentist toolkit — two-proportion z-test, t-test and Mann-Whitney as cross-checks, chi-square for SRM detection.</td></tr>
+        <tr><td class="tool">PyMC</td><td>A small Beta-Binomial conjugate model. Not full MCMC machinery for its own sake — it's what a team doing any Bayesian work would already have installed.</td></tr>
+        <tr><td class="tool">Streamlit</td><td>Fastest path from "python function that returns a number" to something a stakeholder can click through, with a custom CSS layer so it doesn't look like a tutorial.</td></tr>
+        <tr><td class="tool">Plotly</td><td>graph_objects, not express — explicit figure construction for consistent styling across every chart in the app.</td></tr>
+        <tr><td class="tool">Airflow</td><td>Genuinely more orchestration than this data volume needs — it's here to show the pipeline productionized on a schedule with retries, not because five scripts couldn't do the job.</td></tr>
+        <tr><td class="tool">WeasyPrint</td><td>HTML/CSS to PDF, so the report template is a Jinja2 template instead of a second UI built in a PDF library's own layout model.</td></tr>
+    </table>
+</div>
+
+<!-- PAGE 3 — FEATURE WALKTHROUGH -->
+<div class="page">
+    <div class="page-num mono">03 / 04</div>
+    <div class="page-title">Seven pages, one dataset</div>
+    <div class="page-sub">Every number below is computed live from the actual mart tables — nothing is hardcoded.</div>
+
+    <div class="feature-grid">
+        <div class="feature-card warn">
+            <div class="num">01</div>
+            <h3>Overview</h3>
+            <p>Every derived experiment at a glance — sample sizes, conversion rates, p-values, and a status card with the signature color-coded left border.</p>
+        </div>
+        <div class="feature-card info">
+            <div class="num">02</div>
+            <h3>Statistical Engine</h3>
+            <p>Frequentist deep dive — confidence intervals, three cross-checked significance tests, and Sample Ratio Mismatch detection most portfolios skip entirely.</p>
+        </div>
+        <div class="feature-card cyan">
+            <div class="num">03</div>
+            <h3>Bayesian Lab</h3>
+            <p>Posterior distributions, P(treatment &gt; control) as a direct probability, and an expected-loss framework for the actual ship decision.</p>
+        </div>
+        <div class="feature-card win">
+            <div class="num">04</div>
+            <h3>Sequential Testing</h3>
+            <p>SPRT monitoring with a day-by-day replay — check results daily without inflating your false positive rate the way naive peeking does.</p>
+        </div>
+        <div class="feature-card loss">
+            <div class="num">05</div>
+            <h3>Funnel Analysis</h3>
+            <p>View → cart → purchase drop-off, control vs. treatment side by side, and a weekly cohort retention heatmap.</p>
+        </div>
+        <div class="feature-card info">
+            <div class="num">06</div>
+            <h3>Power Calculator</h3>
+            <p>Pure math, loads instantly — how many users you need before an experiment can actually detect the effect you're hoping for.</p>
+        </div>
+        <div class="feature-card cyan" style="grid-column: span 2;">
+            <div class="num">07</div>
+            <h3>Reports</h3>
+            <p>One click turns the full analysis — methodology, results, both frequentist and Bayesian charts, a plain-language recommendation — into a downloadable PDF for anyone who'll never open the dashboard themselves.</p>
+        </div>
+    </div>
+</div>
+
+<!-- PAGE 4 — ENGINEERING DECISIONS + CLOSING -->
+<div class="page">
+    <div class="page-num mono">04 / 04</div>
+    <div class="page-title">Engineering notes</div>
+    <div class="page-sub">A few decisions and real bugs worth knowing about — this wasn't a straight line.</div>
+
+    <div class="war-story">
+        <h3>The "safe to ship" flag was lying</h3>
+        <p>Expected loss alone said it was safe to ship a variant that was only ahead 7.6% of the time — the metric is mathematically correct but misleading on its own when both arms are close together. Fixed by requiring the treatment to actually be favored, not just cheap to be wrong about.</p>
+    </div>
+    <div class="war-story">
+        <h3>Docker Desktop's default memory wasn't enough</h3>
+        <p>Running the Airflow DAG in Docker OOM-killed DuckDB mid-build — WSL2's default VM only gets half the host's RAM, shared with Postgres and the scheduler. Fixed with explicit memory caps and disk-spill directories rather than just asking for a bigger machine.</p>
+    </div>
+    <div class="war-story">
+        <h3>session_id isn't actually unique in this dataset</h3>
+        <p>A dbt test assumed session_id was a primary key. It isn't — the same session id occasionally shows up under two different user_ids, likely anonymous-to-logged-in transitions. The real grain is (session_id, user_id); the test was wrong, not the data.</p>
+    </div>
+    <div class="war-story">
+        <h3>Streamlit's page discovery is tied to the invoked script</h3>
+        <p>A root-level streamlit_app.py can't find dashboard/pages/ — Streamlit resolves multipage navigation relative to whichever file streamlit run was actually pointed at. Deployment uses dashboard/app.py directly as the main file instead.</p>
+    </div>
+
+    <div class="closing">
+        <p>Full write-up, architecture diagram, and screenshots of every page are in the repository README. The codebase includes a working Airflow DAG (verified running end-to-end in Docker), GitHub Actions CI, and a full pytest suite — this document is a summary, not the whole story.</p>
+        <span class="link">github.com/XPE-7/Uplift</span>
+    </div>
+</div>
+
+</body>
+</html>

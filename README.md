@@ -2,7 +2,7 @@
 
 I built this because most "A/B testing dashboard" portfolio projects stop at a t-test and a bar chart, and that's not really what running experiments at a company looks like. Uplift is the tool a product analytics team would actually build in-house instead of paying for Optimizely or Statsig once they outgrow a spreadsheet: frequentist and Bayesian analysis side by side, sequential testing so you can peek at results without lying to yourself about your false positive rate, sample ratio mismatch detection (the bug that quietly invalidates more real experiments than anyone likes to admit), segment breakdowns with a Bonferroni correction instead of an unexamined pile of p-values, and PDF reports you can actually hand to a stakeholder. It runs on 110M+ real ecommerce events, not a synthetic dataset with a suspiciously clean effect size baked in.
 
-<!-- screenshot of the overview page goes here once this is deployed -->
+![Overview page](docs/screenshots/01_overview.png)
 
 ## Architecture
 
@@ -34,6 +34,52 @@ Kaggle raw CSVs (data/raw/, gitignored)
 ```
 
 The deployed dashboard doesn't run this whole chain live - it reads a 1M-row sample parquet committed to the repo (`data/sample/events_sample.parquet`) and rebuilds the mart tables from it in-memory on startup, since Streamlit Cloud has no dbt runtime and no room for a 14GB raw dataset. Local dev reads the real dbt-built warehouse instead. Both paths run through the same downstream code - see `dashboard/data_access.py`.
+
+## What's actually in here
+
+There's no fake data here - every number on every page comes from real anonymized ecommerce behavior (110M+ events from a live multi-category store). Since the raw data has no built-in "control vs treatment" label, we manufacture 10 experiments out of it: pick the 10 highest-traffic product categories, split the users who touched each one into two groups with a deterministic hash, and treat that as an A/B test. That gives real statistical noise and real messy behavior instead of a synthetic dataset that's suspiciously clean.
+
+### Overview
+
+![Overview page](docs/screenshots/01_overview.png)
+
+The landing page. One row per experiment - sample sizes, conversion rates for each side, p-value, and a status column. Three summary tiles up top answer the questions a manager actually asks first: how many tests did we run, how many actually found something, and what was the average lift on the ones that did. Pick any row from the dropdown below and it renders as a card with a colored left edge - green means the new thing won, red means the old thing won, amber means we genuinely can't tell yet. All 10 experiments here land on "inconclusive," which is the honest, correct outcome for a random 50/50 split with no real effect injected - that's what real A/B testing mostly looks like, not the neat 95%-significant win you see in blog posts.
+
+### Statistical Engine
+
+![Statistical Engine page](docs/screenshots/02_statistical_engine.png)
+
+The classic frequentist toolkit - the same math taught in an intro stats class, applied properly. Pick an experiment, get the conversion rate for both groups side by side, a confidence interval chart on the difference (crosses zero = inconclusive), and three different significance tests run in parallel as cross-checks against each other. There's also a Sample Ratio Mismatch check down here, which is the single most under-tested thing in real A/B testing - it catches the case where your 50/50 split actually came out 60/40, which usually means something upstream of the experiment (not the experiment itself) is broken. A toggle at the top lets you switch to a small, already-labeled marketing dataset instead, so you can see the same statistical code work on a completely different, simpler example instantly.
+
+### Bayesian Lab
+
+![Bayesian Lab page](docs/screenshots/03_bayesian_lab.png)
+
+The other major school of thought for the same question, phrased as a direct probability instead of a p-value. Two overlapping curves show the plausible range of each group's true conversion rate; how much they overlap tells you at a glance how confident you should be. "P(treatment > control)" is exactly what it sounds like - the probability the new thing is actually better, which is a far easier number to explain to a non-technical stakeholder than "p < 0.05". "Expected loss" is the number that actually should drive the ship decision: even if the odds look bad, if the two groups are close together the downside of shipping anyway is small. A plain-English explainer underneath spells out why both numbers matter and why one without the other can be misleading.
+
+### Sequential Testing
+
+![Sequential Testing page](docs/screenshots/04_sequential_testing.png)
+
+Answers a different problem entirely: what if you want to check results every day the experiment is live, without the classic mistake of stopping as soon as it looks good (which quietly inflates your false-positive rate)? This page replays 30 days of a real experiment and plots a running test statistic against two boundary lines - cross the top one and the recommendation flips to "ship it," cross the bottom one and it's "no real effect, stop." A day slider lets you scrub back and forth through the replay to see exactly when (or whether) the test would have hit a boundary.
+
+### Funnel Analysis
+
+![Funnel Analysis page](docs/screenshots/05_funnel_analysis.png)
+
+Before anyone buys anything, they view a product, then maybe add it to cart, then maybe actually pay. This page shows the drop-off at each step (view → cart is brutal, as it is on every real ecommerce site - about 90% drop-off, which is normal), the same funnel split by control vs. treatment, how long people typically take between steps, and a cohort retention heatmap underneath answering a completely separate question: of the people who first showed up in a given week, how many came back in later weeks. The heatmap fades out toward the newest cohorts on purpose - they haven't had time to "come back" yet.
+
+### Power Calculator
+
+![Power Calculator page](docs/screenshots/06_power_calculator.png)
+
+A planning tool, not an analysis of existing data - this is what you'd use before an experiment even starts. Set your current conversion rate and the smallest improvement worth detecting, and it tells you how many users per group you need before you can trust the result. The curve chart shows why small effects are so expensive to detect: the required sample size explodes as the effect you're chasing gets smaller, which is the real reason most A/B tests run for weeks instead of days.
+
+### Reports
+
+![Reports page](docs/screenshots/07_reports.png)
+
+Turns everything above into one downloadable PDF - methodology, results table, both the frequentist and Bayesian charts, and a plain-language recommendation - so you can hand a finished document to someone who will never open the dashboard themselves. (PDF export needs a system library, WeasyPrint's GTK3 dependency, that isn't installed on every machine by default - the page fails gracefully with a clear message when it's missing rather than crashing, which you can see happens here.)
 
 ## Stack
 
