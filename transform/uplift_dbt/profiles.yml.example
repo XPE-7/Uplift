@@ -7,4 +7,10 @@ uplift:
     dev:
       type: duckdb
       path: "../../data/processed/uplift.duckdb"
-      threads: 4
+      threads: 2
+      # airflow-in-docker runs with a lot less RAM than a bare local run - these
+      # keep duckdb spilling to disk instead of getting OOM-killed mid-build.
+      # harmless locally too, just more conservative than the defaults
+      config_options:
+        memory_limit: '4GB'
+        temp_directory: '../../data/processed/duckdb_tmp'

@@ -20,6 +20,8 @@ def main() -> None:
     assignments_path = (PROCESSED_DIR / "experiment_assignments.parquet").as_posix()
 
     con = duckdb.connect(str(DUCKDB_PATH))
+    con.execute("pragma memory_limit='3GB'")
+    con.execute("pragma threads=2")
     con.execute(f"create or replace table raw_events as select * from read_parquet('{events_glob}')")
     con.execute(
         f"create or replace table raw_experiment_assignments as select * from read_parquet('{assignments_path}')"

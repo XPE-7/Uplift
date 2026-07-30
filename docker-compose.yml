@@ -23,6 +23,10 @@ services:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-db/airflow
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      # dags/uplift_pipeline.py does `from ingest.xxx import ...` - ingest/ is
+      # mounted as a sibling of dags/, not a subpackage of it, so it needs the
+      # parent dir on the path explicitly
+      PYTHONPATH: /opt/airflow
     volumes:
       - ./dags:/opt/airflow/dags
       - ./data:/opt/airflow/data
@@ -30,10 +34,16 @@ services:
       - ./transform:/opt/airflow/transform
     ports:
       - "8080:8080"
+    # the trailing `& airflow scheduler` in a naive version of this line is a trap -
+    # shell operator precedence backgrounds everything before the last bare `&`,
+    # so scheduler ends up starting in the foreground immediately, racing the
+    # migrate step instead of waiting on it. wrapping scheduler in its own
+    # backgrounded subshell after migrate actually completes avoids that.
     command: >
       bash -c "airflow db migrate &&
                airflow users create --username admin --password admin --firstname admin --lastname admin --role Admin --email admin@example.com || true &&
-               airflow webserver & airflow scheduler"
+               (airflow scheduler &) &&
+               airflow webserver"
 
 volumes:
   airflow_db_data:

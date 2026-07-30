@@ -48,6 +48,13 @@ def clean_file(source, destination) -> None:
 
     logger.info("cleaning %s", source.name)
     con = duckdb.connect()
+    # the airflow container runs with a lot less RAM than a bare local run -
+    # capping memory and pointing at a real temp dir makes duckdb spill to
+    # disk instead of getting OOM-killed partway through a multi-GB CSV. an
+    # in-memory connection has nowhere to spill to unless told explicitly.
+    con.execute(f"pragma temp_directory='{PROCESSED_DIR.as_posix()}/duckdb_tmp'")
+    con.execute("pragma memory_limit='5GB'")
+    con.execute("pragma threads=2")
     con.execute(CLEAN_SQL.format(source=source.as_posix(), destination=destination.as_posix()))
     row_count = con.execute(f"select count(*) from read_parquet('{destination.as_posix()}')").fetchone()[0]
     con.close()
